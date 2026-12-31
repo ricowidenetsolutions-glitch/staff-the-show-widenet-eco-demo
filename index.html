@@ -1,0 +1,571 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>WideNet Eco — Ava Secretary Agent Demo (fictional data)</title>
+    <meta name="description"
+          content="Ava helps a fictional event worker complete one verified packet, step by step, then shares it agency-ready.">
+    <style>
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            font-family: system-ui, -apple-system, Segoe UI, sans-serif;
+            background: #02020a;
+            color: #eef2ff
+        }
+
+        header {
+            padding: 34px 20px 10px;
+            text-align: center
+        }
+
+        .w {
+            font-size: 64px;
+            font-weight: 900;
+            color: #38bdf8;
+            text-shadow: 0 0 18px #0ea5e9, 0 0 44px #2563eb;
+            line-height: 1
+        }
+
+        h1 {
+            margin: 6px 0 4px;
+            font-size: 34px
+        }
+
+        .tag {
+            color: #bae6fd;
+            font-size: 18px
+        }
+
+        .punch {
+            max-width: 900px;
+            margin: 14px auto;
+            color: #cbd5e1;
+            line-height: 1.5
+        }
+
+        .note {
+            color: #94a3b8;
+            font-size: 13px
+        }
+
+        nav {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            flex-wrap: wrap;
+            padding: 16px
+        }
+
+        nav button, .btn {
+            background: #0284c7;
+            color: #fff;
+            border: 0;
+            border-radius: 12px;
+            padding: 11px 16px;
+            cursor: pointer;
+            font-weight: 700
+        }
+
+        nav button[aria-selected="true"] {
+            background: #7c3aed;
+            box-shadow: 0 0 18px #7c3aed88
+        }
+
+        .btn:disabled {
+            opacity: .45;
+            cursor: not-allowed
+        }
+
+        .btn.alt {
+            background: #1e293b;
+            border: 1px solid #38bdf8
+        }
+
+        main {
+            max-width: 1080px;
+            margin: 0 auto;
+            padding: 10px 18px 40px
+        }
+
+        .view {
+            display: none
+        }
+
+        .view.active {
+            display: block
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns:repeat(auto-fit, minmax(290px, 1fr));
+            gap: 16px
+        }
+
+        .card {
+            background: #0b1226;
+            border: 1px solid #1e40af;
+            border-radius: 18px;
+            padding: 20px;
+            box-shadow: 0 0 24px #2563eb44
+        }
+
+        .ava {
+            display: flex;
+            gap: 12px;
+            align-items: flex-start
+        }
+
+        .avatar {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 30%, #fde68a, #f59e0b 55%, #7c3aed);
+            display: grid;
+            place-items: center;
+            font-weight: 900;
+            color: #111;
+            flex: 0 0 auto
+        }
+
+        .bubble {
+            background: #111c3a;
+            border: 1px solid #334155;
+            border-radius: 14px;
+            padding: 14px;
+            line-height: 1.5;
+            min-height: 76px
+        }
+
+        .step {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #1e293b
+        }
+
+        .ok {
+            color: #4ade80
+        }
+
+        .pending {
+            color: #94a3b8
+        }
+
+        .bar {
+            height: 12px;
+            background: #1e293b;
+            border-radius: 99px;
+            overflow: hidden;
+            margin: 8px 0 16px
+        }
+
+        .fill {
+            height: 100%;
+            background: linear-gradient(90deg, #38bdf8, #a855f7);
+            border-radius: 99px;
+            transition: width .5s
+        }
+
+        .big {
+            font-size: 34px;
+            font-weight: 900;
+            color: #38bdf8
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse
+        }
+
+        td, th {
+            padding: 9px;
+            border-bottom: 1px solid #1e293b;
+            text-align: left
+        }
+
+        footer {
+            text-align: center;
+            color: #94a3b8;
+            padding: 24px;
+            line-height: 1.6
+        }
+
+        a {
+            color: #7dd3fc
+        }
+
+        .ask {
+            margin-top: 16px
+        }
+
+        .ask label {
+            display: block;
+            font-weight: 700;
+            margin: 12px 0 5px
+        }
+
+        .ask input, .ask textarea {
+            width: 100%;
+            background: #020617;
+            color: #eef2ff;
+            border: 1px solid #334155;
+            border-radius: 10px;
+            padding: 10px 12px;
+            font: inherit
+        }
+
+        .ask textarea {
+            min-height: 74px;
+            resize: vertical
+        }
+
+        .ask .row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center;
+            margin-top: 10px
+        }
+
+        .chatlog {
+            margin-top: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px
+        }
+
+        .chatlog .turn {
+            border: 1px solid #1e293b;
+            border-radius: 12px;
+            padding: 10px 12px;
+            line-height: 1.5;
+            white-space: pre-wrap;
+            word-break: break-word
+        }
+
+        .chatlog .visitor {
+            background: #111c3a;
+            align-self: flex-end;
+            max-width: 92%
+        }
+
+        .chatlog .ava-turn {
+            background: #0b1226;
+            align-self: flex-start;
+            max-width: 92%
+        }
+
+        .chatlog .sys {
+            color: #94a3b8;
+            font-size: 13px;
+            align-self: flex-start
+        }
+
+        dialog#confirmDialog {
+            background: #0b1226;
+            color: #eef2ff;
+            border: 1px solid #38bdf8;
+            border-radius: 16px;
+            padding: 22px;
+            max-width: min(440px, 92vw)
+        }
+
+        dialog#confirmDialog::backdrop {
+            background: rgba(2, 6, 23, .72)
+        }
+
+        dialog#confirmDialog .row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 16px
+        }
+    </style>
+</head>
+<body>
+<header>
+    <div class="w" aria-hidden="true">W</div>
+    <h1>WideNet Eco</h1>
+    <div class="tag">One verified worker profile. Every staffing agency.</div>
+    <p class="punch">WideNet Eco — The first and only full ecosystem, with the first and only secretary who helps fill
+        out your paperwork and trains and coaches every worker, and does company analytics and demographics, for the
+        entertainment business.</p>
+    <p class="note">Interactive demo · Fictional worker, agency, and numbers only · The WideNet Eco Android prototype
+        pre-dates these hackathons (built entirely on a phone over 16 months); this web agent flow is the new theme
+        feature built for the hackathon window.</p>
+</header>
+<nav role="tablist" aria-label="Demo views">
+    <button role="tab" aria-selected="true" data-view="worker">1 · Ava + Worker Packet</button>
+    <button role="tab" aria-selected="false" data-view="agency">2 · Agency View</button>
+    <button role="tab" aria-selected="false" data-view="analytics">3 · Analytics &amp; Demographics</button>
+</nav>
+<main>
+    <section id="view-worker" class="view active">
+        <div class="grid">
+            <div class="card">
+                <h2>Meet Ava, your secretary</h2>
+                <div class="ava">
+                    <div class="avatar">Ava</div>
+                    <div class="bubble" id="avaMsg" aria-live="polite"></div>
+                </div>
+                <p style="margin-top:16px">
+                    <button class="btn" id="nextBtn">Ava: next step →</button>
+                    <button class="btn alt" id="resetBtn">Reset demo</button>
+                </p>
+                <p class="note">One clear step at a time — exactly how Ava coaches a real worker.</p>
+            </div>
+            <div class="card">
+                <h2>Fictional worker packet</h2>
+                <p><strong>Maya Demo</strong> · Event ambassador · San Diego (fictional)</p>
+                <div class="bar">
+                    <div class="fill" id="packetBar" style="width:0%"></div>
+                </div>
+                <p><span class="big" id="packetPct">0%</span> complete</p>
+                <div id="steps"></div>
+                <p id="shareWrap" hidden>
+                    <button class="btn" id="shareBtn">Share verified packet with agency →</button>
+                </p>
+                <p id="shareStatus" class="ok" aria-live="polite"></p>
+            </div>
+        </div>
+    </section>
+
+    <section id="view-agency" class="view">
+        <div class="grid">
+            <div class="card"><h2>Agency receives it ready</h2>
+                <p id="agencyPacket">No packet shared yet. Finish Maya's packet with Ava, then share it — it lands here
+                    complete, no chasing texts.</p>
+                <table>
+                    <tr>
+                        <th>Campaign</th>
+                        <th>Role</th>
+                        <th>Status</th>
+                    </tr>
+                    <tr>
+                        <td>Demo Concert Weekend</td>
+                        <td>Check-in ambassador</td>
+                        <td id="campaignStatus" class="pending">Waiting for verified packet</td>
+                    </tr>
+                    <tr>
+                        <td>Demo Concert Weekend</td>
+                        <td>Booth host</td>
+                        <td class="ok">Covered (demo)</td>
+                    </tr>
+                    <tr>
+                        <td>Demo Food Festival</td>
+                        <td>Greeter</td>
+                        <td class="ok">Covered (demo)</td>
+                    </tr>
+                </table>
+            </div>
+            <div class="card"><h2>Same ecosystem</h2>
+                <ul>
+                    <li>Campaigns &amp; scheduling</li>
+                    <li>Check-in confirmation</li>
+                    <li>Messages in one place</li>
+                    <li>Client recap, generated — not hand-built</li>
+                </ul>
+                <p>Workers use WideNet Eco free. Agencies pay $99–$499/month.</p>
+                <p class="note">Pre-launch prototype. No users, revenue, or signed agencies are claimed in this
+                    demo.</p></div>
+        </div>
+    </section>
+
+    <section id="view-analytics" class="view">
+        <div class="grid">
+            <div class="card"><h2>Company analytics (demo data)</h2>
+                <p>Campaign coverage <strong>92%</strong></p>
+                <div class="bar">
+                    <div class="fill" style="width:92%"></div>
+                </div>
+                <p>Certification readiness <strong>88%</strong></p>
+                <div class="bar">
+                    <div class="fill" style="width:88%"></div>
+                </div>
+                <p>Check-in reliability <strong>96%</strong></p>
+                <div class="bar">
+                    <div class="fill" style="width:96%"></div>
+                </div>
+            </div>
+            <div class="card"><h2>Workforce demographics (demo data)</h2>
+                <p>Bilingual English/Spanish <strong>64%</strong></p>
+                <div class="bar">
+                    <div class="fill" style="width:64%"></div>
+                </div>
+                <p>Returning workers <strong>71%</strong></p>
+                <div class="bar">
+                    <div class="fill" style="width:71%"></div>
+                </div>
+                <p>Food-handler certified <strong>83%</strong></p>
+                <div class="bar">
+                    <div class="fill" style="width:83%"></div>
+                </div>
+                <p class="note">An agency owner opens one screen and knows: is tomorrow covered, where are the gaps,
+                    what do I tell the client?</p></div>
+        </div>
+    </section>
+    <section class="card ask" id="ask-ava" aria-labelledby="askAvaTitle">
+        <h2 id="askAvaTitle">Ask Ava</h2>
+        <p>Ava runs right here in your browser as an agent: she can check the fictional packet, complete the next step,
+            and — only after you confirm — share the verified packet with the fictional agency. Bring your own key
+            (BYOK): you supply your own API key for an OpenAI-compatible router and pay your own provider; this site
+            pays nothing and holds no key. Your key stays in this tab's session storage and is sent only to the router
+            you choose below — never to this site, never in a URL or prompt. No key? The guided packet demo above works
+            without one.</p>
+        <label for="avaKey">Your API key (BYOK)</label>
+        <input type="password" id="avaKey" data-agent-check="key" autocomplete="off"
+               placeholder="Paste your own API key">
+        <div class="row">
+            <button type="button" class="btn alt" id="avaKeySave" data-agent-check="key-save">Save key for this tab
+            </button>
+            <span class="note" id="avaKeyStatus" aria-live="polite"></span></div>
+        <label for="avaRouter">LLM router base URL</label>
+        <input type="text" id="avaRouter" value="https://api.otari.ai/api/v1" autocomplete="off" spellcheck="false">
+        <label for="avaModel">Model</label>
+        <input type="text" id="avaModel" value="alibaba/qwen3.8-flash" autocomplete="off" spellcheck="false">
+        <label for="avaInput">Ask Ava a question…</label>
+        <textarea id="avaInput" data-agent-check="input" placeholder="Ask Ava a question…"
+                  aria-label="Ask Ava a question"></textarea>
+        <div class="row">
+            <button type="button" class="btn" id="avaSend" data-agent-check="send">Send to Ava</button>
+            <span class="note">Try: “What is missing from Maya's packet?” then “Complete the next step.” Sharing the packet always asks you first.</span>
+        </div>
+        <div class="chatlog" id="avaChatLog" aria-live="polite" aria-label="Conversation with Ava"></div>
+    </section>
+    <dialog id="confirmDialog" aria-labelledby="confirmTitle">
+        <h2 id="confirmTitle">Confirm action</h2>
+        <p id="confirmText"></p>
+        <div class="row">
+            <button type="button" class="btn alt" id="confirmCancel">Cancel</button>
+            <button type="button" class="btn" id="confirmOk">Confirm</button>
+        </div>
+    </dialog>
+    <p style="text-align:center;margin-top:22px"><a href="staff-the-show.html">▶ Play the Cloud9 mini-game: Staff the
+        Show</a></p>
+</main>
+<footer>People Before Profits · Service Before Sales · Family Always<br>
+    Founder: Rico Lozano, U.S. Marine Corps veteran · Built entirely on a phone over 16 months, thousands of hours.
+</footer>
+<script>
+    const steps = [
+        {
+            label: "ID verified",
+            ava: "Hi Maya, I'm Ava. I'll stay with you one step at a time. First, your ID — got it, verified. ✓"
+        },
+        {
+            label: "Tax form complete",
+            ava: "Next, your tax form. I filled what I could from your profile — you just confirm. Done. ✓"
+        },
+        {
+            label: "Food handler certification",
+            ava: "Your food handler card is on file and current. Agencies love seeing this ready. ✓"
+        },
+        {
+            label: "Availability set",
+            ava: "You told me weekends and evenings. I set your availability so agencies only offer shifts that fit. ✓"
+        },
+        {
+            label: "Work history added",
+            ava: "Two seasons of event work, added once. You never retype this at another agency again. ✓"
+        },
+        {
+            label: "Ava coaching: first shift brief",
+            ava: "Coaching time: arrive 30 minutes early, bring your food handler card, check in at the entrance. You're ready. ✓"
+        },
+        {
+            label: "Packet verified — agency-ready",
+            ava: "BOOM — packet verified and agency-ready. Share it with any agency in one tap. That's the whole point: complete once, use everywhere."
+        }
+    ];
+    let i = 0, shared = false;
+    const stepsEl = document.getElementById('steps'), msg = document.getElementById('avaMsg');
+
+    function render() {
+        stepsEl.innerHTML = steps.map((s, n) => '<div class="step"><span>' + s.label + '</span><span class="' + (n < i ? 'ok' : 'pending') + '">' + (n < i ? '✓ Done' : 'Pending') + '</span></div>').join('');
+        const pct = Math.round(i / steps.length * 100);
+        document.getElementById('packetBar').style.width = pct + '%';
+        document.getElementById('packetPct').textContent = pct + '%';
+        msg.textContent = i === 0 ? "Hi Maya, I'm Ava, your WideNet Eco secretary. Your packet is empty right now — let's complete it together, one step at a time. Tap “next step.”" : steps[i - 1].ava;
+        document.getElementById('nextBtn').disabled = i >= steps.length;
+        document.getElementById('shareWrap').hidden = i < steps.length;
+    }
+
+    document.getElementById('nextBtn').onclick = () => {
+        if (i < steps.length) i++;
+        render();
+    };
+    document.getElementById('resetBtn').onclick = () => {
+        i = 0;
+        shared = false;
+        document.getElementById('shareStatus').textContent = '';
+        document.getElementById('agencyPacket').textContent = "No packet shared yet. Finish Maya's packet with Ava, then share it — it lands here complete, no chasing texts.";
+        const c = document.getElementById('campaignStatus');
+        c.textContent = 'Waiting for verified packet';
+        c.className = 'pending';
+        render();
+    };
+
+    function sharePacket() {
+        shared = true;
+        document.getElementById('shareStatus').textContent = '✓ Shared. The agency now sees a complete, verified packet.';
+        document.getElementById('agencyPacket').innerHTML = '<strong>Maya Demo</strong> — verified packet received complete: ID, tax form, food handler cert, availability, work history, coaching done. No missing items to chase.';
+        const c = document.getElementById('campaignStatus');
+        c.textContent = '✓ Maya assigned — ready';
+        c.className = 'ok';
+        show('agency');
+    }
+
+    document.getElementById('shareBtn').onclick = sharePacket;
+    // Shared fictional demo state for the grounded site actions (site-actions.js)
+    // and the BYOK agent runtime (runtime.js). Same state the buttons above use.
+    window.AvaDemo = {
+        getState() {
+            return {
+                worker: 'Maya Demo', role: 'Event ambassador', fictional: true,
+                steps: steps.map((s, n) => ({label: s.label, done: n < i})),
+                percentComplete: Math.round(i / steps.length * 100),
+                complete: i >= steps.length, shared: shared
+            };
+        },
+        completeNext() {
+            if (i >= steps.length) return {completedStep: null, state: window.AvaDemo.getState()};
+            const label = steps[i].label;
+            i++;
+            render();
+            return {completedStep: label, state: window.AvaDemo.getState()};
+        },
+        share() {
+            sharePacket();
+            return window.AvaDemo.getState();
+        }
+    };
+
+    function show(name) {
+        document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + name));
+        document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-selected', b.dataset.view === name ? 'true' : 'false'));
+    }
+
+    document.querySelectorAll('nav button').forEach(b => b.onclick = () => show(b.dataset.view));
+    render();
+</script>
+<script src="./site-actions.js"></script>
+<script type="module">
+    import {initAvaChat} from "./runtime.js";
+
+    initAvaChat().catch(function (err) {
+        var log = document.getElementById("avaChatLog");
+        if (log) {
+            var note = document.createElement("div");
+            note.className = "turn sys";
+            note.textContent = "Ava chat could not load its agent files (" + err.message + "). The guided packet demo above still works without a key.";
+            log.appendChild(note);
+        }
+    });
+</script>
+</body>
+</html>

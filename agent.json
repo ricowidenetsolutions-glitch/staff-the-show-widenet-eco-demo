@@ -1,0 +1,21 @@
+{
+  "capabilities": [
+    "list_missing_packet_items",
+    "complete_packet_step_by_step",
+    "verify_documents_and_certifications",
+    "set_worker_availability",
+    "coach_worker_for_shift",
+    "mark_packet_agency_ready",
+    "share_packet_with_agency",
+    "company_analytics_and_demographics"
+  ],
+  "demo": {
+    "data": "fictional only — no real worker, agency, document, or personal data",
+    "entry": "index.html",
+    "mini_game": "staff-the-show.html"
+  },
+  "description": "Secretary agent who helps event and entertainment workers complete one verified paperwork packet step by step, coaches them for their shift, and shares the finished packet agency-ready with staffing agencies.",
+  "disclosure": "The WideNet Eco Android prototype pre-dates these hackathons and was built entirely on a phone over 16 months. This web agent flow is the new theme feature built during the hackathon window. Pre-launch: no users, revenue, or signed agencies are claimed.",
+  "name": "Ava by WideNet Eco",
+  "tagline": "One verified worker profile. Every staffing agency. Ava does the paperwork with you."
+}

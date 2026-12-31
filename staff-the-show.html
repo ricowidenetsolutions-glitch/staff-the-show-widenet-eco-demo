@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Staff the Show — WideNet Eco mini-game (fictional data)</title>
+    <style>
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            font-family: system-ui;
+            background: #02020a;
+            color: #eef2ff;
+            text-align: center;
+            padding: 24px
+        }
+
+        .w {
+            font-size: 52px;
+            font-weight: 900;
+            color: #38bdf8;
+            text-shadow: 0 0 18px #0ea5e9, 0 0 40px #2563eb
+        }
+
+        .card {
+            background: #0b1226;
+            border: 1px solid #1e40af;
+            border-radius: 16px;
+            padding: 18px;
+            max-width: 760px;
+            margin: 16px auto;
+            box-shadow: 0 0 24px #2563eb44
+        }
+
+        button {
+            background: #0284c7;
+            color: #fff;
+            border: 0;
+            border-radius: 12px;
+            padding: 12px 16px;
+            margin: 6px;
+            cursor: pointer;
+            font-weight: 700
+        }
+
+        button:disabled {
+            opacity: .4;
+            cursor: not-allowed
+        }
+
+        button.sel {
+            background: #7c3aed
+        }
+
+        button:focus-visible {
+            outline: 3px solid #facc15;
+            outline-offset: 2px
+        }
+
+        .hud {
+            font-size: 20px;
+            font-weight: 800
+        }
+
+        .ok {
+            color: #4ade80
+        }
+
+        .note {
+            color: #94a3b8;
+            font-size: 13px;
+            line-height: 1.6
+        }
+
+        a {
+            color: #7dd3fc
+        }
+    </style>
+</head>
+<body>
+<div class="w">W</div>
+<h1>Staff the Show</h1>
+<p>Doors open in 60 seconds. Assign each <strong>verified</strong> worker to the role their certification fits — Ava
+    coaches you.</p>
+<p class="hud"><span id="score" aria-live="polite">Score 0</span> · <span id="timer" aria-live="polite">⏱ 60s</span> ·
+    <span id="left" aria-live="polite">Roles left: 4</span></p>
+<div class="card"><h2>1 · Pick a verified worker</h2>
+    <div id="workers"></div>
+</div>
+<div class="card"><h2>2 · Assign them to a role</h2>
+    <div id="roles"></div>
+    <p id="coach" aria-live="polite">Ava: “Match the certification to the role. Food roles need a food handler
+        card!”</p>
+    <p>
+        <button id="start">▶ Start / Restart</button>
+    </p>
+</div>
+<p class="note">Fictional workers only. The WideNet Eco Android prototype pre-dates these hackathons (built entirely on
+    a phone over 16 months); this mini-game is the new theme feature built for the hackathon window.<br>
+    WideNet Eco — The first and only full ecosystem, with the first and only secretary who helps fill out your paperwork
+    and trains and coaches every worker, and does company analytics and demographics, for the entertainment business.
+</p>
+<p><a href="index.html">← Back to Ava packet demo</a></p>
+<script>
+    const workers = [
+        {name: "Maya Demo", cert: "Food handler", role: "Food Booth"},
+        {name: "Jordan Demo", cert: "Check-in trained", role: "Check-in"},
+        {name: "Sam Demo", cert: "Stage safety", role: "Stage Crew"},
+        {name: "Alex Demo", cert: "Bilingual greeter", role: "Guest Greeter"}
+    ];
+    const roles = ["Check-in", "Food Booth", "Stage Crew", "Guest Greeter"];
+    let picked = null, done = new Set(), score = 0, time = 60, tick = null, playing = false;
+    const W = document.getElementById('workers'), R = document.getElementById('roles'),
+        coach = document.getElementById('coach');
+
+    function render() {
+        const ae = document.activeElement;
+        const fw = ae && ae.dataset ? ae.dataset.w : undefined;
+        const fr = ae && ae.dataset ? ae.dataset.r : undefined;
+        W.innerHTML = workers.map((w, n) => '<button data-w="' + n + '" aria-pressed="' + (picked === n) + '" aria-label="' + w.name + ', verified, ' + w.cert + '" ' + (done.has(w.role) || !playing ? 'disabled' : '') + ' class="' + (picked === n ? 'sel' : '') + '">' + w.name + '<br><small>✓ ' + w.cert + '</small></button>').join('');
+        R.innerHTML = roles.map(r => '<button data-r="' + r + '" aria-label="Assign to ' + r + (done.has(r) ? ', done' : '') + '" ' + (done.has(r) || !playing ? 'disabled' : '') + '>' + (done.has(r) ? '✓ ' : '') + r + '</button>').join('');
+        document.getElementById('score').textContent = 'Score ' + score;
+        document.getElementById('timer').textContent = '⏱ ' + time + 's';
+        document.getElementById('left').textContent = 'Roles left: ' + (roles.length - done.size);
+        W.querySelectorAll('button').forEach(b => b.onclick = () => {
+            picked = +b.dataset.w;
+            coach.textContent = 'Ava: “' + workers[picked].name + ' is verified for ' + workers[picked].cert + '. Where do they belong?”';
+            render();
+        });
+        R.querySelectorAll('button').forEach(b => b.onclick = () => assign(b.dataset.r));
+        let target = null;
+        if (fw !== undefined) target = W.querySelector('button[data-w="' + fw + '"]:not(:disabled)');
+        if (!target && fr !== undefined) target = R.querySelector('button[data-r="' + fr + '"]:not(:disabled)');
+        if (!target && !playing && done.size === roles.length) target = document.getElementById('start');
+        if (target) target.focus();
+    }
+
+    function assign(role) {
+        if (picked === null) {
+            coach.textContent = 'Ava: “Pick a worker first, then their role.”';
+            return;
+        }
+        const w = workers[picked];
+        if (w.role === role) {
+            done.add(role);
+            score += 100 + time;
+            coach.innerHTML = 'Ava: “<span class="ok">Perfect match!</span> ' + w.name + ' → ' + role + '. Verified packet, right role, no paperwork chase.”';
+        } else {
+            score = Math.max(0, score - 25);
+            coach.textContent = 'Ava: “Not quite — ' + w.name + ' is certified for ' + w.cert + '. Think about which role needs that.” (−25)';
+        }
+        picked = null;
+        if (done.size === roles.length) {
+            playing = false;
+            clearInterval(tick);
+            coach.innerHTML = '🎉 <strong>Show staffed!</strong> Final score ' + score + '. Ava: “That is WideNet Eco — verified workers, coached, ready before doors open.”';
+        }
+        render();
+    }
+
+    document.getElementById('start').onclick = () => {
+        done = new Set();
+        score = 0;
+        time = 60;
+        picked = null;
+        playing = true;
+        clearInterval(tick);
+        coach.textContent = 'Ava: “Go! Match certifications to roles before doors open.”';
+        render();
+        tick = setInterval(() => {
+            time--;
+            if (time <= 0) {
+                time = 0;
+                playing = false;
+                clearInterval(tick);
+                coach.textContent = 'Ava: “Doors open! You staffed ' + done.size + ' of ' + roles.length + ' roles. Restart and beat your score.”';
+            }
+            render();
+        }, 1000);
+    };
+    render();
+</script>
+</body>
+</html>

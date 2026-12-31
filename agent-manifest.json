@@ -1,0 +1,65 @@
+{
+  "actions": {
+    "agentTools": [
+      "get_packet_state",
+      "complete_next_packet_step",
+      "share_verified_packet"
+    ],
+    "effects": {
+      "irreversible": [
+        "share_verified_packet"
+      ],
+      "read": [
+        "get_packet_state"
+      ],
+      "write": [
+        "complete_next_packet_step"
+      ]
+    },
+    "module": "./site-actions.js",
+    "version": 1
+  },
+  "allowed_peers": [],
+  "brand": "Ava by WideNet Eco",
+  "deployment": {
+    "browser_mock": false,
+    "direct_byok": true,
+    "mode": "static",
+    "self_contained_runtime": true
+  },
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "byok_router": "https://api.otari.ai/api/v1",
+    "mock": false
+  },
+  "networks": [
+    {
+      "description": "Ava, the WideNet Eco secretary agent, helps a fictional event worker complete one verified paperwork packet step by step, coaches them for their shift, and shares the finished packet agency-ready. Fictional demo data only. The WideNet Eco Android prototype pre-dates this hackathon; this web agent flow is the new theme feature built during the hackathon window.",
+      "front_man": "ava",
+      "hocon": "./ava.network.json",
+      "name": "ava",
+      "sample_queries": [
+        "What is missing from Maya's packet?",
+        "Please complete the next packet step for me.",
+        "Is the packet verified and agency-ready yet?",
+        "Share the verified packet with the agency.",
+        "Coach Maya for her first shift."
+      ],
+      "tags": [
+        "agentified-website",
+        "staffing",
+        "event-workers",
+        "paperwork"
+      ]
+    }
+  ],
+  "note": "Bring your own key (BYOK): the visitor supplies their own API key for an OpenAI-compatible router (default https://api.otari.ai/api/v1) and pays their own provider; this site pays nothing and holds no key. The key stays in the visitor's browser session and is sent only to the router the visitor chooses. A deterministic guided packet demo is also available on the page without any key. All workers, agencies, and numbers are fictional.",
+  "peer_policy": {
+    "deny_origins": [],
+    "mode": "closed",
+    "note": "No partner sites; page-local actions only, visitor confirms irreversible actions."
+  },
+  "theme": {
+    "primary": "#0284c7"
+  }
+}
